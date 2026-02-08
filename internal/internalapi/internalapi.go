@@ -53,13 +53,29 @@ const (
 	MCPMetadataHeaderRequestID = MCPMetadataHeaderPrefix + "request-id"
 	// MCPMetadataHeaderMethod is the special header key used to pass the MCP method in the filter metadata.
 	MCPMetadataHeaderMethod = MCPMetadataHeaderPrefix + "method"
+	// MCPMetadataHeaderToolName is the special header key used to pass the MCP tool name in the filter metadata.
+	MCPMetadataHeaderToolName = MCPMetadataHeaderPrefix + "tool-name"
+	// MCPMetadataHeaderClientID is the special header key used to pass the MCP client ID in the filter metadata.
+	MCPMetadataHeaderClientID = MCPMetadataHeaderPrefix + "client-id"
+	// MCPMetadataHeaderErrorCode is the special header key used to pass the MCP error code in the filter metadata.
+	MCPMetadataHeaderErrorCode = MCPMetadataHeaderPrefix + "error-code"
+	// MCPMetadataHeaderErrorMessage is the special header key used to pass the MCP error message in the filter metadata.
+	MCPMetadataHeaderErrorMessage = MCPMetadataHeaderPrefix + "error-message"
+	// MCPMetadataHeaderResourceURI is the special header key used to pass the MCP resource URI in the filter metadata.
+	MCPMetadataHeaderResourceURI = MCPMetadataHeaderPrefix + "resource-uri"
 )
 
 // MCPInternalHeadersToMetadata maps special MCP headers to metadata keys.
 var MCPInternalHeadersToMetadata = map[string]string{
-	MCPBackendHeader:           "mcp_backend",
-	MCPMetadataHeaderMethod:    "mcp_method",
-	MCPMetadataHeaderRequestID: "mcp_request_id",
+	MCPBackendHeader:              "mcp_backend",
+	MCPRouteHeader:                "mcp_route",
+	MCPMetadataHeaderMethod:       "mcp_method",
+	MCPMetadataHeaderRequestID:    "mcp_request_id",
+	MCPMetadataHeaderToolName:     "mcp_tool_name",
+	MCPMetadataHeaderClientID:     "mcp_client_id",
+	MCPMetadataHeaderErrorCode:    "mcp_error_code",
+	MCPMetadataHeaderErrorMessage: "mcp_error_message",
+	MCPMetadataHeaderResourceURI:  "mcp_resource_uri",
 }
 
 const (

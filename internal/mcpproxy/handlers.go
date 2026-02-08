@@ -1355,6 +1355,29 @@ func addMCPHeaders(httpReq *http.Request, msg jsonrpc.Message, routeName filtera
 		// MCP request headers are used to populate information in the envoy filter metadata.
 		httpReq.Header.Set(internalapi.MCPMetadataHeaderRequestID, fmt.Sprintf("%v", mcpReq.ID.Raw()))
 		httpReq.Header.Set(internalapi.MCPMetadataHeaderMethod, mcpReq.Method)
+		// Extract and set tool name for tools/call requests.
+		if mcpReq.Method == "tools/call" && len(mcpReq.Params) > 0 {
+			// Use a minimal struct to extract just the tool name from params.
+			var toolParams struct {
+				Name string `json:"name"`
+			}
+			if err := json.Unmarshal(mcpReq.Params, &toolParams); err == nil && toolParams.Name != "" {
+				httpReq.Header.Set(internalapi.MCPMetadataHeaderToolName, toolParams.Name)
+			}
+		}
+
+		// Extract and set resource URI for resources/read, resources/subscribe, resources/unsubscribe.
+		if mcpReq.Method == "resources/read" || mcpReq.Method == "resources/subscribe" || mcpReq.Method == "resources/unsubscribe" {
+			if len(mcpReq.Params) > 0 {
+				// Use a minimal struct to extract just the URI from params.
+				var resourceParams struct {
+					URI string `json:"uri"`
+				}
+				if err := json.Unmarshal(mcpReq.Params, &resourceParams); err == nil && resourceParams.URI != "" {
+					httpReq.Header.Set(internalapi.MCPMetadataHeaderResourceURI, resourceParams.URI)
+				}
+			}
+		}
 	}
 }
 
