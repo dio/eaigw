@@ -761,6 +761,11 @@ func (m *mcpRequestContext) proxyResponseBody(ctx context.Context, s *session, w
 				// Check if this is a JSON-RPC error response
 				if msg.Error != nil {
 					responseError = msg.Error
+					// Set error metadata headers for access logging
+					if rpcErr, ok := msg.Error.(*jsonrpc.Error); ok {
+						w.Header().Set(internalapi.MCPMetadataHeaderErrorCode, fmt.Sprintf("%d", rpcErr.Code))
+						w.Header().Set(internalapi.MCPMetadataHeaderErrorMessage, rpcErr.Message)
+					}
 				} else if toolErr := checkToolCallError(req, msg, backend.Name); toolErr != nil {
 					// Check if this is a tools/call response with isError=true
 					responseError = toolErr
@@ -824,6 +829,13 @@ func (m *mcpRequestContext) proxyResponseBody(ctx context.Context, s *session, w
 						if msg.Error != nil {
 							// Collect error to return to caller
 							responseErrors = append(responseErrors, msg.Error)
+							// Set error metadata headers for access logging (only first error)
+							if len(responseErrors) == 1 {
+								if rpcErr, ok := msg.Error.(*jsonrpc.Error); ok {
+									w.Header().Set(internalapi.MCPMetadataHeaderErrorCode, fmt.Sprintf("%d", rpcErr.Code))
+									w.Header().Set(internalapi.MCPMetadataHeaderErrorMessage, rpcErr.Message)
+								}
+							}
 						} else if toolErr := checkToolCallError(req, msg, backend.Name); toolErr != nil {
 							// Check if this is a tools/call response with isError=true
 							responseErrors = append(responseErrors, toolErr)
