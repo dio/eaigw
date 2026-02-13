@@ -361,7 +361,11 @@ func (m *mcpRequestContext) invokeJSONRPCRequest(ctx context.Context, routeName 
 	if err != nil {
 		return nil, fmt.Errorf("failed to create MCP notifications/initialized request: %w", err)
 	}
-	addMCPHeaders(req, msg, routeName, backend.Name)
+	var sessionID string
+	if cse != nil && len(cse.sessionID) > 0 {
+		sessionID = string(cse.sessionID)
+	}
+	addMCPHeaders(req, msg, routeName, backend.Name, sessionID)
 	m.applyLogHeaderMappings(req, msg)
 	m.applyOriginalPathHeaders(req)
 	if cse != nil {

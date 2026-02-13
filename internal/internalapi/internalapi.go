@@ -63,6 +63,8 @@ const (
 	MCPMetadataHeaderErrorMessage = MCPMetadataHeaderPrefix + "error-message"
 	// MCPMetadataHeaderResourceURI is the special header key used to pass the MCP resource URI in the filter metadata.
 	MCPMetadataHeaderResourceURI = MCPMetadataHeaderPrefix + "resource-uri"
+	// MCPMetadataHeaderSessionID is the special header key used to pass the MCP session ID in the filter metadata.
+	MCPMetadataHeaderSessionID = MCPMetadataHeaderPrefix + "session-id"
 )
 
 // MCPInternalHeadersToMetadata maps special MCP headers to metadata keys.
@@ -71,6 +73,7 @@ var MCPInternalHeadersToMetadata = map[string]string{
 	MCPRouteHeader:                "mcp_route",
 	MCPMetadataHeaderMethod:       "mcp_method",
 	MCPMetadataHeaderRequestID:    "mcp_request_id",
+	MCPMetadataHeaderSessionID:    "mcp_session_id",
 	MCPMetadataHeaderToolName:     "mcp_tool_name",
 	MCPMetadataHeaderClientID:     "mcp_client_id",
 	MCPMetadataHeaderErrorCode:    "mcp_error_code",
