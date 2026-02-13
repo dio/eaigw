@@ -596,6 +596,17 @@ func (s *Server) enableRouterLevelAIGatewayExtProcOnRoute(routeConfig *routev3.R
 				}
 				// Enable the extproc filter for this route.
 				route.TypedPerFilterConfig[aiGatewayExtProcName] = fcAny
+
+				// Add backend name response header.
+				if route.ResponseHeadersToAdd == nil {
+					route.ResponseHeadersToAdd = make([]*corev3.HeaderValueOption, 0)
+				}
+				route.ResponseHeadersToAdd = append(route.ResponseHeadersToAdd, &corev3.HeaderValueOption{
+					Header: &corev3.HeaderValue{
+						Key:   "x-ai-eg-upstream-backend-name",
+						Value: "%UPSTREAM_METADATA(aigateway.envoy.io:per_route_rule_backend_name)%",
+					},
+				})
 			}
 		}
 	}
