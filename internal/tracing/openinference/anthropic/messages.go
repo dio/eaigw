@@ -56,8 +56,15 @@ func (r *MessageRecorder) StartParams(*anthropic.MessagesRequest, []byte) (spanN
 }
 
 // RecordRequest implements the same method as defined in tracingapi.MessageRecorder.
-func (r *MessageRecorder) RecordRequest(span trace.Span, chatReq *anthropic.MessagesRequest, body []byte) {
-	span.SetAttributes(buildRequestAttributes(chatReq, string(body), r.traceConfig)...)
+func (r *MessageRecorder) RecordRequest(span trace.Span, chatReq *anthropic.MessagesRequest, body []byte, headers map[string]string) {
+	attrs := buildRequestAttributes(chatReq, string(body), r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseChunks implements the same method as defined in tracingapi.MessageRecorder.

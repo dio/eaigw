@@ -56,8 +56,15 @@ func (r *ImageGenerationRecorder) StartParams(*openai.ImageGenerationRequest, []
 }
 
 // RecordRequest implements the same method as defined in tracingapi.ImageGenerationRecorder.
-func (r *ImageGenerationRecorder) RecordRequest(span trace.Span, req *openai.ImageGenerationRequest, body []byte) {
-	span.SetAttributes(buildImageGenerationRequestAttributes(req, string(body), r.traceConfig)...)
+func (r *ImageGenerationRecorder) RecordRequest(span trace.Span, req *openai.ImageGenerationRequest, body []byte, headers map[string]string) {
+	attrs := buildImageGenerationRequestAttributes(req, string(body), r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponse implements the same method as defined in tracingapi.ImageGenerationRecorder.

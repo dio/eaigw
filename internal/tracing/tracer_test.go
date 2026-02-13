@@ -386,7 +386,7 @@ func (testChatCompletionRecorder) StartParams(req *openai.ChatCompletionRequest,
 	return fmt.Sprintf("non-stream len: %d", len(body)), startOpts
 }
 
-func (testChatCompletionRecorder) RecordRequest(span oteltrace.Span, req *openai.ChatCompletionRequest, body []byte) {
+func (testChatCompletionRecorder) RecordRequest(span oteltrace.Span, req *openai.ChatCompletionRequest, body []byte, headers map[string]string) {
 	span.SetAttributes(attribute.String("req", fmt.Sprintf("stream: %v", req.Stream)))
 	span.SetAttributes(attribute.Int("reqBodyLen", len(body)))
 }
@@ -415,7 +415,7 @@ func (testEmbeddingsRecorder) StartParams(_ *openai.EmbeddingRequest, _ []byte) 
 	return "Embeddings", startOpts
 }
 
-func (testEmbeddingsRecorder) RecordRequest(span oteltrace.Span, req *openai.EmbeddingRequest, body []byte) {
+func (testEmbeddingsRecorder) RecordRequest(span oteltrace.Span, req *openai.EmbeddingRequest, body []byte, headers map[string]string) {
 	span.SetAttributes(attribute.String("model", req.Model))
 	span.SetAttributes(attribute.Int("reqBodyLen", len(body)))
 }
@@ -447,7 +447,7 @@ func (testCompletionRecorder) StartParams(req *openai.CompletionRequest, body []
 	return fmt.Sprintf("completion-non-stream len: %d", len(body)), startOpts
 }
 
-func (testCompletionRecorder) RecordRequest(span oteltrace.Span, req *openai.CompletionRequest, body []byte) {
+func (testCompletionRecorder) RecordRequest(span oteltrace.Span, req *openai.CompletionRequest, body []byte, headers map[string]string) {
 	span.SetAttributes(attribute.String("req", fmt.Sprintf("stream: %v", req.Stream)))
 	span.SetAttributes(attribute.Int("reqBodyLen", len(body)))
 }
@@ -470,7 +470,7 @@ func (r testImageGenerationRecorder) StartParams(_ *openai.ImageGenerationReques
 	return "ImagesResponse", nil
 }
 
-func (r testImageGenerationRecorder) RecordRequest(span oteltrace.Span, req *openai.ImageGenerationRequest, _ []byte) {
+func (r testImageGenerationRecorder) RecordRequest(span oteltrace.Span, req *openai.ImageGenerationRequest, _ []byte, headers map[string]string) {
 	span.SetAttributes(
 		attribute.String("model", req.Model),
 		attribute.String("prompt", req.Prompt),
@@ -501,7 +501,7 @@ func (testRerankTracerRecorder) StartParams(*cohere.RerankV2Request, []byte) (st
 	return "Rerank", []oteltrace.SpanStartOption{oteltrace.WithSpanKind(oteltrace.SpanKindServer)}
 }
 
-func (testRerankTracerRecorder) RecordRequest(span oteltrace.Span, req *cohere.RerankV2Request, body []byte) {
+func (testRerankTracerRecorder) RecordRequest(span oteltrace.Span, req *cohere.RerankV2Request, body []byte, headers map[string]string) {
 	span.SetAttributes(
 		attribute.String("model", req.Model),
 		attribute.String("query", req.Query),
@@ -530,7 +530,7 @@ func (r testResponsesRecorder) StartParams(_ *openai.ResponseRequest, _ []byte) 
 	return "Responses", startOpts
 }
 
-func (r testResponsesRecorder) RecordRequest(span oteltrace.Span, req *openai.ResponseRequest, body []byte) {
+func (r testResponsesRecorder) RecordRequest(span oteltrace.Span, req *openai.ResponseRequest, body []byte, headers map[string]string) {
 	span.SetAttributes(
 		attribute.String("model", req.Model),
 		attribute.Int("reqBodyLen", len(body)),

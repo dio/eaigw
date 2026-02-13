@@ -51,8 +51,15 @@ func (r *SpeechRecorder) StartParams(*openai.SpeechRequest, []byte) (spanName st
 }
 
 // RecordRequest implements the same method as defined in tracingapi.SpeechRecorder.
-func (r *SpeechRecorder) RecordRequest(span trace.Span, req *openai.SpeechRequest, body []byte) {
-	span.SetAttributes(buildSpeechRequestAttributes(req, string(body), r.traceConfig)...)
+func (r *SpeechRecorder) RecordRequest(span trace.Span, req *openai.SpeechRequest, body []byte, headers map[string]string) {
+	attrs := buildSpeechRequestAttributes(req, string(body), r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponse implements the same method as defined in tracingapi.SpeechRecorder.

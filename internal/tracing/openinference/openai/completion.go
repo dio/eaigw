@@ -53,8 +53,15 @@ func (r *CompletionRecorder) StartParams(*openai.CompletionRequest, []byte) (spa
 }
 
 // RecordRequest implements the same method as defined in tracingapi.CompletionRecorder.
-func (r *CompletionRecorder) RecordRequest(span trace.Span, req *openai.CompletionRequest, body []byte) {
-	span.SetAttributes(buildCompletionRequestAttributes(req, body, r.traceConfig)...)
+func (r *CompletionRecorder) RecordRequest(span trace.Span, req *openai.CompletionRequest, body []byte, headers map[string]string) {
+	attrs := buildCompletionRequestAttributes(req, body, r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseOnError implements the same method as defined in tracingapi.CompletionRecorder.

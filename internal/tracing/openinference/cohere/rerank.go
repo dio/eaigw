@@ -51,8 +51,15 @@ func (r *RerankRecorder) StartParams(*cohereschema.RerankV2Request, []byte) (spa
 }
 
 // RecordRequest implements the same method as defined in tracingapi.RerankRecorder.
-func (r *RerankRecorder) RecordRequest(span trace.Span, req *cohereschema.RerankV2Request, body []byte) {
-	span.SetAttributes(buildRerankRequestAttributes(req, body, r.traceConfig)...)
+func (r *RerankRecorder) RecordRequest(span trace.Span, req *cohereschema.RerankV2Request, body []byte, headers map[string]string) {
+	attrs := buildRerankRequestAttributes(req, body, r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseOnError implements the same method as defined in tracingapi.RerankRecorder.

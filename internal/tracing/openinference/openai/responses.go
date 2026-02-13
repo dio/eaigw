@@ -53,8 +53,15 @@ func (r *ResponsesRecorder) StartParams(*openai.ResponseRequest, []byte) (spanNa
 }
 
 // RecordRequest implements the same method as defined in tracingapi.ResponsesRecorder.
-func (r *ResponsesRecorder) RecordRequest(span trace.Span, req *openai.ResponseRequest, body []byte) {
-	span.SetAttributes(buildResponsesRequestAttributes(req, body, r.traceConfig)...)
+func (r *ResponsesRecorder) RecordRequest(span trace.Span, req *openai.ResponseRequest, body []byte, headers map[string]string) {
+	attrs := buildResponsesRequestAttributes(req, body, r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseChunks implements the same method as defined in tracingapi.ResponsesRecorder.

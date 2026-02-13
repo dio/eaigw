@@ -286,3 +286,18 @@ func PromptTextAttribute(index int) string {
 func ChoiceTextAttribute(index int) string {
 	return fmt.Sprintf("%s.%d.completion.text", LLMChoices, index)
 }
+
+// ExtractHeaderAttributes extracts trace attributes from x-internal-traces-* headers.
+// Header names should be prefixed with "x-internal-traces-" and the remaining part
+// becomes the attribute name (e.g., "x-internal-traces-user.id" -> "user.id").
+func ExtractHeaderAttributes(headers map[string]string) map[string]string {
+	const headerPrefix = "x-internal-traces-"
+	attrs := make(map[string]string)
+	for key, value := range headers {
+		if len(key) > len(headerPrefix) && key[:len(headerPrefix)] == headerPrefix {
+			attrName := key[len(headerPrefix):]
+			attrs[attrName] = value
+		}
+	}
+	return attrs
+}

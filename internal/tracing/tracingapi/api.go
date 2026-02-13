@@ -119,7 +119,13 @@ type (
 		// Note: Avoid expensive data conversions since the span might not be sampled.
 		StartParams(req *ReqT, body []byte) (spanName string, opts []trace.SpanStartOption)
 		// RecordRequest records request attributes to the span.
-		RecordRequest(span trace.Span, req *ReqT, body []byte)
+		//
+		// Parameters:
+		//   - span: the span to record to.
+		//   - req: contains the typed request.
+		//   - body: contains the complete request body.
+		//   - headers: HTTP request headers for extracting trace attributes.
+		RecordRequest(span trace.Span, req *ReqT, body []byte, headers map[string]string)
 	}
 	// SpanResponseRecorder standardizes response recording for non-MCP tracers.
 	//

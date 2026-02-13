@@ -55,8 +55,15 @@ func (r *ChatCompletionRecorder) StartParams(*openai.ChatCompletionRequest, []by
 }
 
 // RecordRequest implements the same method as defined in tracingapi.ChatCompletionRecorder.
-func (r *ChatCompletionRecorder) RecordRequest(span trace.Span, chatReq *openai.ChatCompletionRequest, body []byte) {
-	span.SetAttributes(buildRequestAttributes(chatReq, string(body), r.traceConfig)...)
+func (r *ChatCompletionRecorder) RecordRequest(span trace.Span, chatReq *openai.ChatCompletionRequest, body []byte, headers map[string]string) {
+	attrs := buildRequestAttributes(chatReq, string(body), r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseChunks implements the same method as defined in tracingapi.ChatCompletionRecorder.

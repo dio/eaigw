@@ -54,8 +54,15 @@ func (r *EmbeddingsRecorder) StartParams(*openai.EmbeddingRequest, []byte) (span
 }
 
 // RecordRequest implements the same method as defined in tracingapi.EmbeddingsRecorder.
-func (r *EmbeddingsRecorder) RecordRequest(span trace.Span, embReq *openai.EmbeddingRequest, body []byte) {
-	span.SetAttributes(buildEmbeddingsRequestAttributes(embReq, body, r.traceConfig)...)
+func (r *EmbeddingsRecorder) RecordRequest(span trace.Span, embReq *openai.EmbeddingRequest, body []byte, headers map[string]string) {
+	attrs := buildEmbeddingsRequestAttributes(embReq, body, r.traceConfig)
+
+	// Extract and add trace attributes from x-internal-traces-* headers
+	for key, value := range openinference.ExtractHeaderAttributes(headers) {
+		attrs = append(attrs, attribute.String(key, value))
+	}
+
+	span.SetAttributes(attrs...)
 }
 
 // RecordResponseOnError implements the same method as defined in tracingapi.EmbeddingsRecorder.

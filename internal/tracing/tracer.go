@@ -87,7 +87,7 @@ func (t *requestTracerImpl[ReqT, RespT, ChunkT]) StartSpanAndInjectHeaders(
 		return zero
 	}
 
-	t.recorder.RecordRequest(span, req, body)
+	t.recorder.RecordRequest(span, req, body, headers)
 
 	if len(t.headerAttributes) > 0 {
 		attrs := make([]attribute.KeyValue, 0, len(t.headerAttributes))
