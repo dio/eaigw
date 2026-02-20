@@ -64,7 +64,7 @@ func (s *session) Close() error {
 			)
 			continue
 		}
-		addMCPHeaders(req, nil, s.route, backendName, sessionID.String())
+		addMCPHeaders(req, nil, s.route, backendName, sessionID.String(), s.reqCtx.parentRequestID)
 		s.reqCtx.applyOriginalPathHeaders(req)
 		req.Header.Set(sessionIDHeader, sessionID.String())
 		resp, err := s.reqCtx.client.Do(req)
@@ -329,7 +329,7 @@ func (s *session) sendRequestPerBackend(ctx context.Context, eventChan chan<- *s
 		return fmt.Errorf("failed to create GET request: %w", err)
 	}
 	sessionID := cse.sessionID.String()
-	addMCPHeaders(req, request, routeName, backend.Name, sessionID)
+	addMCPHeaders(req, request, routeName, backend.Name, sessionID, s.reqCtx.parentRequestID)
 	s.reqCtx.applyLogHeaderMappings(req, request)
 	s.reqCtx.applyOriginalPathHeaders(req)
 	req.Header.Set(protocolVersionHeader, protocolVersion20250618)

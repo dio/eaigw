@@ -111,6 +111,9 @@ func checkToolCallError(req *jsonrpc.Request, msg *jsonrpc.Response, backendName
 }
 
 func (m *mcpRequestContext) serveGET(w http.ResponseWriter, r *http.Request) {
+	// Set parent_request_id in response headers for client visibility and ALS capture
+	w.Header().Set(internalapi.MCPMetadataHeaderParentRequestID, m.parentRequestID)
+
 	sessionID := r.Header.Get(sessionIDHeader)
 	lastEventID := r.Header.Get(lastEventIDHeader)
 	if sessionID == "" {
@@ -178,6 +181,9 @@ func doNotForwardResponseToBackends(msg *jsonrpc.Response) bool {
 }
 
 func (m *mcpRequestContext) servePOST(w http.ResponseWriter, r *http.Request) {
+	// Set parent_request_id in response headers for client visibility and ALS capture
+	w.Header().Set(internalapi.MCPMetadataHeaderParentRequestID, m.parentRequestID)
+
 	var (
 		ctx              = r.Context()
 		startAt          = time.Now()
@@ -1359,10 +1365,14 @@ func (m *mcpRequestContext) invokeAndProxyResponse(ctx context.Context, s *sessi
 }
 
 // addMCPHeaders adds the MCP metadata headers to the HTTP request.
-func addMCPHeaders(httpReq *http.Request, msg jsonrpc.Message, routeName filterapi.MCPRouteName, backendName filterapi.MCPBackendName, sessionID string) {
+func addMCPHeaders(httpReq *http.Request, msg jsonrpc.Message, routeName filterapi.MCPRouteName, backendName filterapi.MCPBackendName, sessionID string, parentRequestID string) {
 	// MCP backend header is used for upstream MCP routing.
 	httpReq.Header.Set(internalapi.MCPBackendHeader, backendName)
 	httpReq.Header.Set(internalapi.MCPRouteHeader, routeName)
+	// Set parent request ID for correlating fan-out requests
+	if parentRequestID != "" {
+		httpReq.Header.Set(internalapi.MCPMetadataHeaderParentRequestID, parentRequestID)
+	}
 	// Set session ID if available (may be empty for initialize request)
 	if sessionID != "" {
 		httpReq.Header.Set(internalapi.MCPMetadataHeaderSessionID, sessionID)
