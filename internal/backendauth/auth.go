@@ -27,6 +27,8 @@ func NewHandler(ctx context.Context, config *filterapi.BackendAuth) (filterapi.B
 		return newGCPHandler(config.GCPAuth)
 	case config.AnthropicAPIKey != nil:
 		return newAnthropicAPIKeyHandler(config.AnthropicAPIKey)
+	case config.GoogleAIKey != nil:
+		return newGoogleAIKeyHandler(config.GoogleAIKey)
 	default:
 		return nil, errors.New("no backend auth handler found")
 	}
