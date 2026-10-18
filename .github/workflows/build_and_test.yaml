@@ -27,6 +27,8 @@ permissions:
 
 jobs:
   changes:
+    # The durable library fork uses execution_library.yaml without provider credentials or publication.
+    if: github.repository != 'dio/agent-router'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4
@@ -387,6 +389,7 @@ jobs:
         run: cat ollama.log || true
 
   compute_version:
+    if: github.repository != 'dio/agent-router'
     # Runs on PRs too, so GitVersion's output shows up in checks before it can affect main; docker_push/helm_push below stay push-only, so nothing publishes here.
     name: Compute dev version
     runs-on: ubuntu-latest

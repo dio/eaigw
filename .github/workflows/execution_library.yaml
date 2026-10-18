@@ -1,0 +1,73 @@
+name: Execution Library
+
+on:
+  push:
+    branches: [main, lib]
+  pull_request:
+    branches: [main, lib]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: execution-library-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Library and adapters (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      GOWORK: "off"
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      AWS_CONFIG_FILE: /dev/null
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tests/libraryconsumer/go.sum
+      - name: Public consumer, parity and dependency boundary
+        run: make test-execution-library GO_TEST_ARGS='-race -shuffle=on -count=1 -timeout=5m'
+      - name: Full unit regression (fake upstreams)
+        run: make test GO_TEST_ARGS='-race -p 2 -count=1 -timeout=5m'
+      - name: External consumer vet and dependency consistency
+        working-directory: tests/libraryconsumer
+        run: |
+          go vet ./...
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+  lint:
+    name: Lint and spelling
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - run: make lint spellcheck
+
+  vulnerabilities:
+    name: Library reachable vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./execution ./llm ./mcp
